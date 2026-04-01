@@ -1,4 +1,4 @@
-# Development Dockerfile for pilot-wrapper - uses local pilot3 source
+# Dockerfile for pilot-wrapper - builds pilot3 from pllopis/pilot3 next-k8s branch
 # Build with: docker build -t pilot3:dev .
 
 ARG PILOT_VERSION=3.12.1.98
@@ -28,7 +28,7 @@ RUN dnf install -y \
 
 # install other dependencies mainly for building Python and Boost
 RUN dnf install -y gcc make voms-clients apptainer wget openssl-devel bzip2-devel libffi-devel zlib-devel \
-    which emacs unzip cmake bzip2 gcc-c++ glib2-devel
+    which emacs unzip cmake bzip2 gcc-c++ glib2-devel git
 
 # install Python
 RUN mkdir /tmp/python && cd /tmp/python && \
@@ -81,15 +81,10 @@ ARG WRAPPER_NAME=runpilot2-wrapper.sh
 COPY ${WRAPPER_NAME} .
 RUN chmod +x ${WRAPPER_NAME}
 
-# === DEV CHANGE: Use local pilot3 source instead of downloading ===
-# Commented out original download line:
-# RUN wget -O pilot3.tar.gz https://github.com/PanDAWMS/pilot3/archive/refs/tags/${PILOT_VERSION}.tar.gz && \
-#     tar xvfz pilot3.tar.gz && rm -f pilot3.tar.gz && mv pilot3-* pilot3
+# download pilot3 from fork (next-k8s branch, shallow clone for latest commit)
+RUN git clone --branch next-k8s --depth 1 https://github.com/pllopis/pilot3.git /pilot3
 
-# Copy local pilot3 source
-COPY pilot3 /pilot3
-
-# === DEV CHANGE: install kubernetes python client
+# install kubernetes python client (k8s-native feature)
 RUN /opt/pilot/bin/pip install --no-cache-dir kubernetes
 
 # create entrypoint script
