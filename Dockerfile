@@ -82,7 +82,7 @@ COPY ${WRAPPER_NAME} .
 RUN chmod +x ${WRAPPER_NAME}
 
 # download pilot3 from fork (next-k8s branch, shallow clone for latest commit)
-RUN git clone --branch next-k8s --depth 1 https://github.com/pllopis/pilot3.git /pilot3
+RUN git clone --branch next-k8s --depth 1 https://github.com/pllopis/pilot3.git pilot3
 
 # install kubernetes python client (k8s-native feature)
 RUN /opt/pilot/bin/pip install --no-cache-dir kubernetes
