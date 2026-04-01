@@ -1,7 +1,7 @@
-# Dockerfile for pilot-wrapper - builds pilot3 from pllopis/pilot3 next-k8s branch
+# Dockerfile for pilot-wrapper - builds pilot3 from pllopis/pilot3 master-k8s branch
 # Build with: docker build -t pilot3:dev .
 
-ARG PILOT_VERSION=3.12.1.98
+ARG PILOT_VERSION=3.11.5.1
 ARG PYTHON_VERSION=3.12.11
 ARG BOOST_VERSION=1.88.0
 
@@ -81,8 +81,8 @@ ARG WRAPPER_NAME=runpilot2-wrapper.sh
 COPY ${WRAPPER_NAME} .
 RUN chmod +x ${WRAPPER_NAME}
 
-# download pilot3 from fork (next-k8s branch, shallow clone for latest commit)
-RUN git clone --branch next-k8s --depth 1 https://github.com/pllopis/pilot3.git pilot3
+# download pilot3 from fork (master-k8s branch, shallow clone for latest commit)
+RUN git clone --branch master-k8s --depth 1 https://github.com/pllopis/pilot3.git pilot3
 
 # install kubernetes python client (k8s-native feature)
 RUN /opt/pilot/bin/pip install --no-cache-dir kubernetes
