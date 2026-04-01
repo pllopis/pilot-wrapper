@@ -1,5 +1,7 @@
-ARG PILOT_VERSION=3.10.4.12
+# Development Dockerfile for pilot-wrapper - uses local pilot3 source
+# Build with: docker build -t pilot3:dev .
 
+ARG PILOT_VERSION=3.12.1.98
 ARG PYTHON_VERSION=3.12.11
 ARG BOOST_VERSION=1.88.0
 
@@ -79,9 +81,16 @@ ARG WRAPPER_NAME=runpilot2-wrapper.sh
 COPY ${WRAPPER_NAME} .
 RUN chmod +x ${WRAPPER_NAME}
 
-# download and extract pilot tarball
-RUN wget -O pilot3.tar.gz https://github.com/PanDAWMS/pilot3/archive/refs/tags/${PILOT_VERSION}.tar.gz && \
-    tar xvfz pilot3.tar.gz && rm -f pilot3.tar.gz && mv pilot3-* pilot3
+# === DEV CHANGE: Use local pilot3 source instead of downloading ===
+# Commented out original download line:
+# RUN wget -O pilot3.tar.gz https://github.com/PanDAWMS/pilot3/archive/refs/tags/${PILOT_VERSION}.tar.gz && \
+#     tar xvfz pilot3.tar.gz && rm -f pilot3.tar.gz && mv pilot3-* pilot3
+
+# Copy local pilot3 source
+COPY pilot3 /pilot3
+
+# === DEV CHANGE: install kubernetes python client
+RUN /opt/pilot/bin/pip install --no-cache-dir kubernetes
 
 # create entrypoint script
 RUN echo '#!/bin/bash' > entrypoint.sh && \
