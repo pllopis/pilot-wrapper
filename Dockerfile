@@ -82,6 +82,7 @@ COPY ${WRAPPER_NAME} .
 RUN chmod +x ${WRAPPER_NAME}
 
 # download pilot3 from fork (master-k8s branch, shallow clone for latest commit)
+#ARG CACHEBUST=0
 RUN git clone --branch master-k8s --depth 1 https://github.com/pllopis/pilot3.git pilot3
 
 # install kubernetes python client (k8s-native feature)
@@ -89,6 +90,7 @@ RUN /opt/pilot/bin/pip install --no-cache-dir kubernetes
 
 # create entrypoint script
 RUN echo '#!/bin/bash' > entrypoint.sh && \
+    echo 'cd /pilot/pilot3 && git pull origin master-k8s && cd /pilot' >> entrypoint.sh && \
     echo 'cp /scratch/* .' >> entrypoint.sh && \
     echo 'source /opt/pilot/bin/activate' >> entrypoint.sh && \
     echo './'${WRAPPER_NAME}' $@' >> entrypoint.sh && \
